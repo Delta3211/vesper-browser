@@ -140,12 +140,12 @@ export const WindowFrame: React.FC = () => {
 
   return (
     <header
-      className="h-11 min-h-[44px] max-h-[44px] bg-[#1c1d22] border-b border-[#262832] flex items-center justify-between px-3 gap-3 relative z-30 select-none text-neutral-200"
+      className="h-[52px] min-h-[52px] max-h-[52px] bg-[#18191f] border-b border-[#252630] flex items-center justify-between px-5 gap-5 relative z-30 select-none text-neutral-200"
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
       {/* ── Left Navigation Controls ── */}
       <div
-        className="flex items-center gap-2 flex-shrink-0 text-neutral-400 text-sm"
+        className="flex items-center gap-2.5 ml-3 flex-shrink-0 text-neutral-400 text-sm"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
         {/* Sidebar Toggle */}
@@ -199,9 +199,10 @@ export const WindowFrame: React.FC = () => {
         </button>
       </div>
 
-      {/* ── Omnibox (URL Bar) Container ── */}
+      {/* ── Omnibox + downloads utility cluster ── */}
+      <div className="flex flex-1 max-w-[700px] mx-auto items-center gap-2.5 min-w-0" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
       <div
-        className="flex-1 max-w-[560px] mx-auto h-7 min-h-[28px] bg-[#1a1c23] hover:bg-[#20222b] border border-[#2a2d38] rounded-md flex items-center px-2.5 gap-2 text-xs flex-shrink-0 transition-all cursor-text relative"
+        className="flex-1 h-9 min-h-[36px] bg-[#15161c] hover:bg-[#1b1c24] border border-[#2a2d38] rounded-xl flex items-center px-3.5 gap-2 text-xs transition-all cursor-text relative"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         onClick={() => {
           if (!editing) {
@@ -234,7 +235,7 @@ export const WindowFrame: React.FC = () => {
             <span className="text-[11px] select-none text-neutral-300 shrink-0">
               {isSecure ? '🔒' : '🌐'}
             </span>
-            <span className="text-neutral-300 font-mono text-[11px] truncate flex-1 min-w-0">
+            <span className="text-purple-200 font-mono text-[12px] truncate flex-1 min-w-0">
               {rawUrl}
             </span>
 
@@ -269,28 +270,28 @@ export const WindowFrame: React.FC = () => {
         )}
       </div>
 
+      <button
+        type="button"
+        onClick={() => setDownloadsDrawerOpen(!downloadsDrawerOpen)}
+        className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl text-neutral-400 hover:text-white hover:bg-[#252730] border border-transparent hover:border-[#343743] transition-colors cursor-pointer"
+        title="Downloads (Ctrl+J)"
+      >
+        <Download className="w-4 h-4" />
+      </button>
+      </div>
+
       {/* ── Right Utility & Window Controls ── */}
       <div
-        className="flex items-center gap-3 flex-shrink-0"
+        className="flex items-center flex-shrink-0 -mr-3"
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
       >
-        {/* Downloads Button */}
-        <button
-          type="button"
-          onClick={() => setDownloadsDrawerOpen(!downloadsDrawerOpen)}
-          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#1f2128] transition-colors cursor-pointer"
-          title="Downloads (Ctrl+J)"
-        >
-          <Download className="w-4 h-4" />
-        </button>
-
         {/* Window Controls: Minimize, Maximize, Close */}
-        <div className="flex items-center gap-1">
+        <div className="flex h-[52px] items-center">
           {/* Minimize (—) */}
           <button
             type="button"
             onClick={minimizeWindow}
-            className="text-neutral-400 hover:text-white p-1 px-1.5 rounded hover:bg-[#1f2128] transition-colors cursor-pointer"
+            className="h-[52px] w-12 text-neutral-400 hover:text-white flex items-center justify-center hover:bg-[#252730] transition-colors cursor-pointer"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -300,7 +301,7 @@ export const WindowFrame: React.FC = () => {
           <button
             type="button"
             onClick={toggleMaximizeWindow}
-            className="text-neutral-400 hover:text-white p-1 px-1.5 rounded hover:bg-[#1f2128] transition-colors cursor-pointer"
+            className="h-[52px] w-12 text-neutral-400 hover:text-white flex items-center justify-center hover:bg-[#252730] transition-colors cursor-pointer"
             title="Maximize"
           >
             <Square className="w-3.5 h-3.5" />
@@ -310,7 +311,7 @@ export const WindowFrame: React.FC = () => {
           <button
             type="button"
             onClick={closeWindow}
-            className="text-neutral-400 hover:text-white p-1 px-1.5 rounded hover:bg-rose-600 transition-colors cursor-pointer"
+            className="h-[52px] w-12 text-neutral-400 hover:text-white flex items-center justify-center hover:bg-rose-600 transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-3.5 h-3.5" />

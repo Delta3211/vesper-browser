@@ -44,16 +44,16 @@ export function smartNavigate(input: string, engine: BrowserSettings['defaultSea
 
 const DEFAULT_WORKSPACES: Workspace[] = [
   { id: 'ws-personal', name: 'Personal', icon: 'User', color: '#8b5cf6' },
-  { id: 'ws-work',     name: 'Work',     icon: 'Briefcase', color: '#a078ff' },
-  { id: 'ws-design',   name: 'Design',   icon: 'Palette', color: '#00dce6' },
+  { id: 'ws-work', name: 'Work', icon: 'Briefcase', color: '#a078ff' },
+  { id: 'ws-design', name: 'Design', icon: 'Palette', color: '#00dce6' },
 ];
 
 const DEFAULT_PINNED_APPS: PinnedApp[] = [
-  { id: 'pin-google', name: 'Google',  url: 'https://google.com',  domain: 'google.com' },
-  { id: 'pin-github', name: 'GitHub',  url: 'https://github.com',  domain: 'github.com' },
-  { id: 'pin-yt',     name: 'YouTube', url: 'https://youtube.com', domain: 'youtube.com' },
-  { id: 'pin-mail',   name: 'Gmail',   url: 'https://mail.google.com', domain: 'mail.google.com' },
-  { id: 'pin-maps',   name: 'Maps',    url: 'https://maps.google.com', domain: 'maps.google.com' },
+  { id: 'pin-google', name: 'Google', url: 'https://google.com', domain: 'google.com' },
+  { id: 'pin-github', name: 'GitHub', url: 'https://github.com', domain: 'github.com' },
+  { id: 'pin-yt', name: 'YouTube', url: 'https://youtube.com', domain: 'youtube.com' },
+  { id: 'pin-mail', name: 'Gmail', url: 'https://mail.google.com', domain: 'mail.google.com' },
+  { id: 'pin-maps', name: 'Maps', url: 'https://maps.google.com', domain: 'maps.google.com' },
 ];
 
 interface BrowserStore {
@@ -108,6 +108,9 @@ interface BrowserStore {
 
   addBookmark: (url: string, title: string, folderId?: string) => void;
   removeBookmark: (id: string) => void;
+  createBookmarkFolder: (name: string, parentId?: string) => string | null;
+  moveBookmark: (id: string, folderId?: string) => void;
+  removeBookmarkFolder: (id: string) => void;
   toggleBookmark: (url: string, title: string) => void;
   isBookmarked: (url: string) => boolean;
 
@@ -285,8 +288,8 @@ export const useBrowserStore = create<BrowserStore>()(
             url,
             title: url.startsWith('vesper://') ? (
               url.includes('bookmarks') ? 'Bookmarks' :
-              url.includes('history') ? 'History' :
-              url.includes('downloads') ? 'Downloads' : 'New Tab'
+                url.includes('history') ? 'History' :
+                  url.includes('downloads') ? 'Downloads' : 'New Tab'
             ) : url,
             favicon: getFaviconUrl(url),
             isLoading: !url.startsWith('vesper://'),
@@ -407,6 +410,27 @@ export const useBrowserStore = create<BrowserStore>()(
 
       removeBookmark: (id) => {
         set(s => ({ bookmarks: s.bookmarks.filter(b => b.id !== id) }));
+      },
+
+      createBookmarkFolder: (name, parentId) => {
+        const trimmed = name.trim().slice(0, 80);
+        if (!trimmed) return null;
+        const id = `folder-${generateId()}`;
+        set(s => ({
+          bookmarkFolders: [...s.bookmarkFolders, { id, name: trimmed, parentId, createdAt: Date.now() }],
+        }));
+        return id;
+      },
+
+      moveBookmark: (id, folderId) => {
+        set(s => ({ bookmarks: s.bookmarks.map(b => b.id === id ? { ...b, folderId } : b) }));
+      },
+
+      removeBookmarkFolder: (id) => {
+        set(s => ({
+          bookmarkFolders: s.bookmarkFolders.filter(folder => folder.id !== id),
+          bookmarks: s.bookmarks.map(bookmark => bookmark.folderId === id ? { ...bookmark, folderId: undefined } : bookmark),
+        }));
       },
 
       toggleBookmark: (url, title) => {
@@ -545,7 +569,7 @@ export const useBrowserStore = create<BrowserStore>()(
           useBrowserStore.setState({ hydrated: true });
           return;
         }
-        const onboardingDone = typeof window !== 'undefined' && localStorage.getItem('vesper_setup_v0.2.0_completed');
+        const onboardingDone = typeof window !== 'undefined' && localStorage.getItem('vesper_onboarding_done');
         if (!onboardingDone || !state.settings.restoreTabsOnStartup) {
           state.tabs = [];
           state.activeTabId = '';

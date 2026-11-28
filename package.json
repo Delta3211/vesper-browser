@@ -1,7 +1,7 @@
 {
   "name": "vesper-browser",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vesper, a local-first desktop browser",
   "author": "Delta",
   "main": "dist-electron/main.js",
@@ -13,7 +13,9 @@
     "electron:dev": "npm run electron:compile && concurrently -k \"vite\" \"wait-on http://localhost:5173 && cross-env NODE_ENV=development electron .\"",
     "electron:start": "npm run build && npm run electron:compile && cross-env NODE_ENV=production electron .",
     "desktop": "npm run electron:compile && cross-env NODE_ENV=development electron .",
-    "dist:win": "npm run build && npm run electron:compile && electron-builder --win --publish never"
+    "prepare:icon": "node scripts/create-icon.mjs",
+    "dist:win": "npm run prepare:icon && npm run build && npm run electron:compile && electron-builder --win --publish never",
+    "verify": "npm run build && npm run electron:compile && node scripts/release-check.mjs"
   },
   "build": {
     "appId": "com.vesper.browser",
@@ -28,6 +30,7 @@
     },
     "asar": true,
     "win": {
+      "icon": "build/icon.ico",
       "signAndEditExecutable": false,
       "target": [
         {

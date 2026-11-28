@@ -219,9 +219,9 @@ const CinematicBackground: React.FC<CinematicBackgroundProps> = ({ sceneType }) 
       const r = 5 + Math.random() * 20;
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(Math.random() * 2 - 1);
-      pPos[i*3] = r * Math.sin(ph) * Math.cos(th);
-      pPos[i*3+1] = r * Math.sin(ph) * Math.sin(th);
-      pPos[i*3+2] = r * Math.cos(ph);
+      pPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pPos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+      pPos[i * 3 + 2] = r * Math.cos(ph);
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xa78bfa, size: 0.12, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending }));
@@ -307,7 +307,7 @@ function createBlackHoleCinematic(container: HTMLDivElement, onCollapse: () => v
   const disk = new THREE.Group(); disk.rotation.set(THREE.MathUtils.degToRad(67), 0, THREE.MathUtils.degToRad(-13)); system.add(disk);
   const glow = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: .46, blending: THREE.AdditiveBlending, depthWrite: false });
   const rings: THREE.Mesh[] = [];
-  [[9.5,.25],[12.5,.17],[16.7,.11],[23,.06]].forEach(([radius,tube], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 16, 220), glow.clone()); ring.rotation.z = i * .7; disk.add(ring); rings.push(ring); });
+  [[9.5, .25], [12.5, .17], [16.7, .11], [23, .06]].forEach(([radius, tube], i) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 16, 220), glow.clone()); ring.rotation.z = i * .7; disk.add(ring); rings.push(ring); });
   const stream = new THREE.Mesh(new THREE.RingGeometry(5.0, 10.8, 240), new THREE.MeshBasicMaterial({ color: 0x7000ff, transparent: true, opacity: .22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); stream.rotation.x = Math.PI / 2; disk.add(stream);
   const halo = new THREE.Mesh(new THREE.SphereGeometry(5.05, 64, 64), new THREE.MeshBasicMaterial({ color: 0x7000ff, transparent: true, opacity: .12, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })); system.add(halo);
   const horizon = new THREE.Mesh(new THREE.SphereGeometry(4.75, 80, 80), new THREE.MeshBasicMaterial({ color: 0x000000 })); horizon.renderOrder = 4; system.add(horizon);
@@ -439,9 +439,9 @@ const CinematicReveal: React.FC<{ onEnter: () => void; onSkip: () => void }> = (
       const r = 4 + Math.random() * 22;
       const th = Math.random() * Math.PI * 2;
       const ph = Math.acos(Math.random() * 2 - 1);
-      pPos[i*3] = r * Math.sin(ph) * Math.cos(th);
-      pPos[i*3+1] = r * Math.sin(ph) * Math.sin(th);
-      pPos[i*3+2] = r * Math.cos(ph);
+      pPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pPos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+      pPos[i * 3 + 2] = r * Math.cos(ph);
     }
     pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
     const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xd8b4fe, size: 0.14, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending }));
@@ -511,7 +511,7 @@ const CinematicReveal: React.FC<{ onEnter: () => void; onSkip: () => void }> = (
       <span className="stitch-vibrant-welcome__brand">⌄ &nbsp; VESPER</span>
       <main>
         <span className="stitch-vibrant-welcome__eyebrow">● &nbsp; VESPER BROWSER 1.0 <b /> Fast, focused, private by design</span>
-        <h1>Welcome to<br/><em>the new web</em></h1>
+        <h1>Welcome to<br /><em>the new web</em></h1>
         <button onClick={triggerLaunch} disabled={launched}>{launched ? 'Opening setup…' : 'Get Started'} <span>→</span></button>
         <p>Ready to experience the distraction-free web</p>
       </main>
@@ -534,7 +534,7 @@ const CinematicReveal: React.FC<{ onEnter: () => void; onSkip: () => void }> = (
         <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/20 via-purple-500/40 to-transparent blur-sm" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(11,12,16,0.85)_100%)]" />
         {/* Corner reticles */}
-        {[['top-14 left-6','border-t-2 border-l-2'],['top-14 right-6','border-t-2 border-r-2'],['bottom-16 left-6','border-b-2 border-l-2'],['bottom-16 right-6','border-b-2 border-r-2']].map(([pos, border]) => (
+        {[['top-14 left-6', 'border-t-2 border-l-2'], ['top-14 right-6', 'border-t-2 border-r-2'], ['bottom-16 left-6', 'border-b-2 border-l-2'], ['bottom-16 right-6', 'border-b-2 border-r-2']].map(([pos, border]) => (
           <div key={pos} className={`absolute ${pos} w-5 h-5 ${border} border-purple-400/40`} />
         ))}
       </div>
@@ -605,7 +605,7 @@ const CinematicReveal: React.FC<{ onEnter: () => void; onSkip: () => void }> = (
                 <span className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <div className="flex items-end gap-1.5 h-6">
-                  {[0,100,200,300].map(d => (
+                  {[0, 100, 200, 300].map(d => (
                     <span key={d} className="w-1.5 rounded-full bg-white/90" style={{ height: 6, animation: `soundwave 1s ease-in-out infinite ${d}ms` }} />
                   ))}
                 </div>
@@ -665,24 +665,23 @@ const SetupNav: React.FC<{ step: Screen }> = ({ step }) => {
   const steps: { id: Screen; label: string }[] = [
     { id: 'search', label: 'Search Engine' },
     { id: 'import', label: 'Import Data' },
-    { id: 'sync',   label: 'Data & privacy' },
-    { id: 'ready',  label: 'Launch' },
+    { id: 'sync', label: 'Data & privacy' },
+    { id: 'ready', label: 'Launch' },
   ];
   const idx = steps.findIndex(s => s.id === step);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 h-20 flex items-center justify-between px-8" style={{ backgroundColor: 'rgba(11,9,17,0.62)', borderBottom: '1px solid rgba(167,139,250,0.16)', backdropFilter: 'blur(18px)', WebkitAppRegion: 'drag' } as React.CSSProperties}>
       <div className="flex items-center gap-4" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
-        <img src="./vesper-logo.png" alt="Vesper" className="w-10 h-10 rounded-lg" />
+        <img src="./vesper-planet-purple.png" alt="Vesper" className="w-12 h-12 object-contain" />
         <span className="text-[16px] font-bold" style={{ color: '#f1eff5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Vesper</span>
         <span className="text-[13px] px-3 py-1.5 rounded-lg font-semibold" style={{ backgroundColor: 'rgba(139,92,246,0.15)', color: '#a78bfa', border: '1px solid rgba(139,92,246,0.3)', fontFamily: 'system-ui, -apple-system, sans-serif' }}>SETUP</span>
       </div>
       <div className="flex items-center gap-3 text-[15px]" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
         {steps.map((s, i) => (
           <React.Fragment key={s.id}>
-            <span className={`px-5 py-2.5 rounded-xl font-medium transition-all ${
-              s.id === step ? 'text-white' : i < idx ? 'text-[#9b94ab]' : 'text-[#6e6880]'
-            }`} style={s.id === step ? { backgroundColor: '#1e1a2e', border: '1px solid rgba(139,92,246,0.4)', color: '#c084fc', fontFamily: 'system-ui, -apple-system, sans-serif' } : { fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+            <span className={`px-5 py-2.5 rounded-xl font-medium transition-all ${s.id === step ? 'text-white' : i < idx ? 'text-[#9b94ab]' : 'text-[#6e6880]'
+              }`} style={s.id === step ? { backgroundColor: '#1e1a2e', border: '1px solid rgba(139,92,246,0.4)', color: '#c084fc', fontFamily: 'system-ui, -apple-system, sans-serif' } : { fontFamily: 'system-ui, -apple-system, sans-serif' }}>
               {i < idx && <Check className="w-5 h-5 inline mr-2.5 text-[#34d399]" />}
               {s.id === step && <span className="inline-block w-2 h-2 rounded-full bg-[#8b5cf6] mr-2.5 animate-pulse" />}
               {s.label}
@@ -746,8 +745,8 @@ const SearchEngineStep: React.FC<{ selected: SearchEngine; onSelect: (s: SearchE
 
   const engines: { id: SearchEngine; label: string; tag: string; desc: string; feature: string; num: number; domain: string }[] = [
     { id: 'duckduckgo', label: 'DuckDuckGo', tag: 'DDG://', desc: 'Tracker blocking & zero search history tracking built-in.', feature: 'Strict Isolation', num: 1, domain: 'duckduckgo.com' },
-    { id: 'google',     label: 'Google Search', tag: 'WWW://', desc: 'Comprehensive web index with instant answers and maps.', feature: 'Global Reach', num: 2, domain: 'google.com' },
-    { id: 'brave',      label: 'Brave Search', tag: 'NODE://', desc: 'Independent index, zero profiling, completely private queries.', feature: 'Decoupled Index', num: 3, domain: 'search.brave.com' },
+    { id: 'google', label: 'Google Search', tag: 'WWW://', desc: 'Comprehensive web index with instant answers and maps.', feature: 'Global Reach', num: 2, domain: 'google.com' },
+    { id: 'brave', label: 'Brave Search', tag: 'NODE://', desc: 'Independent index, zero profiling, completely private queries.', feature: 'Decoupled Index', num: 3, domain: 'search.brave.com' },
   ];
 
   useEffect(() => {
@@ -764,7 +763,7 @@ const SearchEngineStep: React.FC<{ selected: SearchEngine; onSelect: (s: SearchE
   return (
     <div className="stitch-stage">
       <div className="stitch-window stitch-window--search">
-        <div className="stitch-titlebar"><span className="stitch-brand"><img src="./vesper-logo.png" alt="" /> Vesper Browser Setup</span><span>STEP 1 OF 4</span></div>
+        <div className="stitch-titlebar"><span className="stitch-brand"><img src="./vesper-planet-purple.png" alt="" /> Vesper Browser Setup</span><span>STEP 1 OF 4</span></div>
         <section className="stitch-sidebar">
           <button className="stitch-back" onClick={onBack}><ArrowLeft size={18} /> Back</button>
           <div>
@@ -822,7 +821,7 @@ const SearchEngineStep: React.FC<{ selected: SearchEngine; onSelect: (s: SearchE
                     backdropFilter: 'blur(20px)',
                     opacity: visible ? 1 : 0,
                     transform: visible ? 'translateY(0)' : 'translateY(16px)',
-                    transition: `opacity 400ms ease ${200 + i*80}ms, transform 500ms cubic-bezier(0.34,1.56,0.64,1) ${200 + i*80}ms, background-color 150ms, border-color 150ms, box-shadow 150ms`,
+                    transition: `opacity 400ms ease ${200 + i * 80}ms, transform 500ms cubic-bezier(0.34,1.56,0.64,1) ${200 + i * 80}ms, background-color 150ms, border-color 150ms, box-shadow 150ms`,
                   }}
                 >
                   <div className="flex items-start justify-between mb-8">
@@ -880,7 +879,7 @@ const SearchEngineStep: React.FC<{ selected: SearchEngine; onSelect: (s: SearchE
 // ─── Screen 2: Import Data ────────────────────────────────────────────────────
 const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ onNext, onBack }) => {
   const [selectedBrowser, setSelectedBrowser] = useState<ImportBrowser>('chrome');
-  const [detected, setDetected] = useState<{id:string;name:string;available:boolean;profiles:{name:string;bookmarkCount:number;historyCount:number}[]}[]>([]);
+  const [detected, setDetected] = useState<{ id: string; name: string; available: boolean; profiles: { name: string; bookmarkCount: number; historyCount: number }[] }[]>([]);
   const [importStatus, setImportStatus] = useState('');
   const [importing, setImporting] = useState(false);
   const [importProgress, setImportProgress] = useState<number | null>(null);
@@ -1008,15 +1007,15 @@ const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ 
 
   const browsers: { id: ImportBrowser; label: string; badge?: string; desc: string; domain: string }[] = [
     { id: 'chrome', label: 'Google Chrome', desc: 'Chromium bookmarks from a local profile', domain: 'google.com/chrome' },
-    { id: 'arc',    label: 'Arc Browser', desc: 'Profile import where a Chromium bookmark file is available', domain: 'arc.net' },
-    { id: 'brave',  label: 'Brave Browser', desc: 'Chromium bookmarks from a local profile', domain: 'brave.com' },
-    { id: 'edge',   label: 'Microsoft Edge', desc: 'Chromium bookmarks from a local profile', domain: 'microsoft.com' },
+    { id: 'arc', label: 'Arc Browser', desc: 'Profile import where a Chromium bookmark file is available', domain: 'arc.net' },
+    { id: 'brave', label: 'Brave Browser', desc: 'Chromium bookmarks from a local profile', domain: 'brave.com' },
+    { id: 'edge', label: 'Microsoft Edge', desc: 'Chromium bookmarks from a local profile', domain: 'microsoft.com' },
   ];
 
   const Toggle = ({ active, onToggle }: { active: boolean; onToggle: () => void }) => (
     <button onClick={onToggle} className="relative shrink-0 transition-all"
       style={{ width: 48, height: 26, borderRadius: 13, backgroundColor: active ? '#7c3aed' : '#27272a', boxShadow: active ? '0 0 10px rgba(139,92,246,0.4)' : 'none', transition: 'all 200ms' }}>
-      <span style={{ position:'absolute', top: 4, left: active ? 24 : 4, width: 18, height: 18, borderRadius: '50%', backgroundColor: 'white', transition: 'left 200ms cubic-bezier(0.34,1.56,0.64,1)', boxShadow: '0 1px 3px rgba(0,0,0,0.3)' }} />
+      <span style={{ position: 'absolute', top: 4, left: active ? 24 : 4, width: 18, height: 18, borderRadius: '50%', backgroundColor: 'white', transition: 'left 200ms cubic-bezier(0.34,1.56,0.64,1)', boxShadow: '0 1px 3px rgba(0,0,0,0.3)' }} />
     </button>
   );
 
@@ -1030,7 +1029,7 @@ const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ 
   return (
     <div className="stitch-stage">
       <div className="stitch-window stitch-window--search">
-        <div className="stitch-titlebar"><span className="stitch-brand"><img src="./vesper-logo.png" alt="" /> Vesper Browser Setup</span><span>STEP 2 OF 4</span></div>
+        <div className="stitch-titlebar"><span className="stitch-brand"><img src="./vesper-planet-purple.png" alt="" /> Vesper Browser Setup</span><span>STEP 2 OF 4</span></div>
         <section className="stitch-sidebar">
           <button className="stitch-back" onClick={onBack}><ArrowLeft size={18} /> Back</button>
           <div><p className="stitch-kicker">DATA MIGRATION</p><h1>Bring your browser with you.</h1><p>Import bookmarks and recent browsing history directly from a local browser profile.</p></div>
@@ -1081,7 +1080,7 @@ const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ 
           {/* Icon + heading */}
           <div className="flex flex-col items-center text-center mb-10">
             <div className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6" style={{ backgroundColor: '#1a1721', border: '1px solid #252132' }}>
-              <svg className="w-10 h-10" fill="none" stroke="#a78bfa" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              <svg className="w-10 h-10" fill="none" stroke="#a78bfa" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
             </div>
             <h1 className="text-[36px] font-bold mb-4" style={{ color: '#f1eff5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Import From Your Existing Browser</h1>
             <p className="text-[16px] leading-relaxed" style={{ color: '#9b94ab', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Import bookmarks from a detected local browser profile. History and passwords are not imported yet.</p>
@@ -1100,7 +1099,7 @@ const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ 
                     backdropFilter: 'blur(8px)',
                     opacity: visible ? 1 : 0,
                     transform: visible ? 'translateX(0)' : 'translateX(-12px)',
-                    transition: `opacity 400ms ease ${200 + i*60}ms, transform 400ms cubic-bezier(0.34,1.56,0.64,1) ${200 + i*60}ms, background-color 150ms, border-color 150ms`,
+                    transition: `opacity 400ms ease ${200 + i * 60}ms, transform 400ms cubic-bezier(0.34,1.56,0.64,1) ${200 + i * 60}ms, background-color 150ms, border-color 150ms`,
                   }}>
                   <div className="w-14 h-14 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#1a1721' }}>
                     <FavIcon domain={b.domain} size={40} />
@@ -1156,7 +1155,7 @@ const ImportDataStep: React.FC<{ onNext: () => void; onBack: () => void }> = ({ 
                 { label: 'Import browsing history', info: 'Up to 5,000 recent entries', active: importHistory, toggle: () => setImportHistory(!importHistory) },
               ].map((item, i) => (
                 <div key={item.label} onClick={item.toggle} className="flex items-center gap-5 cursor-pointer"
-                  style={{ opacity: visible ? 1 : 0, transition: `opacity 400ms ease ${450 + i*60}ms` }}>
+                  style={{ opacity: visible ? 1 : 0, transition: `opacity 400ms ease ${450 + i * 60}ms` }}>
                   <Checkbox active={item.active} onToggle={item.toggle} />
                   <span className="flex-1 text-[15px] font-medium" style={{ color: item.active ? '#f1eff5' : '#9b94ab', fontFamily: 'system-ui, -apple-system, sans-serif' }}>{item.label}</span>
                   <span className="text-[14px]" style={{ color: '#6e6880', fontFamily: 'system-ui, -apple-system, sans-serif' }}>{item.info}</span>
@@ -1297,7 +1296,7 @@ const ReadyStep: React.FC<{ searchEngine: SearchEngine; onLaunch: () => void; on
     <div className="stitch-finale">
       <div className="stitch-finale__top"><span>● VESPER CORE</span><span>STEP 4 OF 4 &nbsp; • &nbsp; Setup Complete — All Set</span></div>
       <main>
-        <img src="./vesper-logo.png" alt="Vesper" />
+        <img src="./vesper-planet-purple.png" alt="Vesper" />
         <h1>We're glad you chose us!</h1><h2>Enjoy our browser.</h2>
         <p><strong>We care about your privacy.</strong> Designed from the ground up with zero telemetry, tracker neutralization, and total ownership over your data.</p>
         <button onClick={onLaunch}>Start Browsing <ArrowRight size={19} /></button>
@@ -1323,16 +1322,14 @@ const ReadyStep: React.FC<{ searchEngine: SearchEngine; onLaunch: () => void; on
               <span className="text-[13px]" style={{ color: '#34d399', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Initialization Complete</span>
             </div>
             <h1 className="text-[48px] font-bold tracking-tight mb-5" style={{ color: '#f1eff5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Vesper is Ready</h1>
-            <p className="text-[17px] leading-relaxed" style={{ color: '#9b94ab', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Your environment has been configured.<br/>Fast, distraction-free, and private by design.</p>
+            <p className="text-[17px] leading-relaxed" style={{ color: '#9b94ab', fontFamily: 'system-ui, -apple-system, sans-serif' }}>Your environment has been configured.<br />Fast, distraction-free, and private by design.</p>
           </div>
 
           {/* Summary card */}
           <div className="rounded-2xl overflow-hidden mb-8" style={{ backgroundColor: 'rgba(20,17,29,0.62)', border: '1px solid rgba(202,184,229,0.16)', backdropFilter: 'blur(22px)' }}>
             {/* Header */}
             <div className="flex items-center gap-6 p-8" style={{ borderBottom: '1px solid #1e1a2b' }}>
-              <div className="w-24 h-24 rounded-2xl flex items-center justify-center shrink-0" style={{ backgroundColor: '#1a1721', border: '1px solid #252132' }}>
-                <img src="./vesper-logo.png" alt="Vesper" className="w-16 h-16 rounded-xl" />
-              </div>
+              <img src="./vesper-planet-purple.png" alt="Vesper" className="w-24 h-24 object-contain shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2.5 mb-3">
                   <Check className="w-6 h-6" style={{ color: '#34d399' }} />
@@ -1356,7 +1353,7 @@ const ReadyStep: React.FC<{ searchEngine: SearchEngine; onLaunch: () => void; on
                 { label: 'Storage', value: 'Local on this device' },
                 { label: 'Runtime Pipeline', value: 'Chromium V8 Accelerated' },
               ].map((item, i) => (
-                <div key={item.label} className="flex items-center gap-5 p-6" style={{ backgroundColor: 'rgba(20,17,29,0.54)', border: '1px solid rgba(202,184,229,0.11)', backdropFilter: 'blur(18px)', opacity: visible ? 1 : 0, transition: `opacity 400ms ease ${250 + i*60}ms` }}>
+                <div key={item.label} className="flex items-center gap-5 p-6" style={{ backgroundColor: 'rgba(20,17,29,0.54)', border: '1px solid rgba(202,184,229,0.11)', backdropFilter: 'blur(18px)', opacity: visible ? 1 : 0, transition: `opacity 400ms ease ${250 + i * 60}ms` }}>
                   <Check className="w-6 h-6 shrink-0" style={{ color: '#8b5cf6' }} />
                   <div className="min-w-0">
                     <p className="text-[12px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#6e6880', fontFamily: 'system-ui, -apple-system, sans-serif' }}>{item.label}</p>
@@ -1418,7 +1415,6 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) =>
 
   const finish = () => {
     updateSettings({ defaultSearchEngine: searchEngine });
-    localStorage.setItem('vesper_setup_v0.2.0_completed', '1');
     localStorage.setItem('vesper_onboarding_done', '1');
     useBrowserStore.setState({
       tabs: [],

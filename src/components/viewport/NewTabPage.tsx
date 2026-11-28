@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Shield, ArrowUp } from 'lucide-react';
+import { ArrowUp, Search } from 'lucide-react';
 import { useBrowserStore } from '../../store/browserStore';
 
 interface NewTabPageProps {
@@ -9,7 +9,7 @@ interface NewTabPageProps {
 export const NewTabPage: React.FC<NewTabPageProps> = ({ tabId }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const { navigateTab, setSettingsModalOpen } = useBrowserStore();
+  const { navigateTab } = useBrowserStore();
 
   useEffect(() => {
     const focusTimer = setTimeout(() => inputRef.current?.focus(), 50);
@@ -41,84 +41,59 @@ export const NewTabPage: React.FC<NewTabPageProps> = ({ tabId }) => {
 
   return (
     <div
-      className="flex-1 h-full bg-[#1c1d22] flex flex-col items-center justify-center p-8 relative overflow-y-auto select-none"
+      className="flex-1 h-full bg-[#1d1d27] flex flex-col items-center justify-center p-6 relative overflow-y-auto select-none"
       data-purpose="new-tab-content"
     >
-      {/* Central Stack with generous breathing room */}
-      <div className="w-full max-w-[560px] flex flex-col items-center">
-        {/* Main Big Hero Logo: Exact Grey V Logo from Specification */}
-        <div className="mb-10 flex items-center justify-center relative">
-          <div className="w-20 h-20 rounded-[24px] overflow-hidden bg-gradient-to-b from-[#1c1c24] to-[#121318] shadow-[0_8px_30px_rgba(0,0,0,0.5),0_0_30px_rgba(147,51,234,0.18)] border border-white/10 flex items-center justify-center p-2.5 transition-all duration-300 hover:shadow-[0_8px_35px_rgba(147,51,234,0.3)] hover:scale-105 cursor-default">
-            <img
-              src="/vesper-gray-hero.png"
-              alt="Vesper Ribbon Logo"
-              className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = './vesper-slate-logo.png';
-              }}
-            />
-          </div>
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div className="absolute w-[460px] h-[300px] rounded-full bg-purple-700/[0.045] blur-[120px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-[70%]" />
+      </div>
+      {/* Central Stack */}
+      <div className="w-full max-w-[600px] flex flex-col items-center -mt-1 relative z-10">
+        {/* Main hero mark — intentionally unframed so the planet can stand on its own. */}
+        <div className="flex items-center justify-center relative w-[124px] h-[98px]" style={{ marginBottom: 28 }}>
+          <span
+            className="absolute w-[84px] h-[48px] rounded-full bg-slate-300/[0.10] blur-[22px]"
+            aria-hidden="true"
+          />
+          <img
+            src="./vesper-planet-mono.png"
+            alt="Vesper logo"
+            className="relative w-[132px] h-[132px] object-contain scale-[1.18] drop-shadow-[0_12px_22px_rgba(198,204,218,0.18)] transition-transform duration-300 hover:scale-[1.23] cursor-default"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = './vesper-planet-mono.png';
+            }}
+          />
         </div>
 
-        {/* Search Bar: Generous height and unhurried layout */}
+        {/* Search Bar */}
         <form onSubmit={handleSearch} className="w-full">
-          <div className="w-full h-12 bg-[#16181f] border border-[#282a35] focus-within:border-[#8b5cf6] focus-within:shadow-[0_0_24px_rgba(139,92,246,0.2)] rounded-2xl flex items-center px-4 gap-3.5 shadow-xl transition-all">
-            {/* Static Prefix Badge: Non-deletable pill with green active dot */}
-            <div className="bg-[#20222b] text-neutral-300 text-[11.5px] px-2.5 py-1 rounded-lg flex items-center gap-1.5 border border-[#2b2f3c] flex-shrink-0 select-none pointer-events-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Encrypted search</span>
+          <div className="w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#282826] shadow-[0_18px_44px_rgba(0,0,0,0.22)] focus-within:border-purple-400/30 transition-colors">
+            <div className="h-[62px] flex items-center px-5 gap-3">
+              <Search className="w-[18px] h-[18px] text-neutral-400 shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search or enter a web address"
+                className="flex-1 bg-transparent text-[15px] text-neutral-100 placeholder-neutral-400 focus:outline-none border-none p-0 focus:ring-0 font-normal selection:bg-purple-600 selection:text-white"
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <button
+                type="submit"
+                title="Search (Enter)"
+                className="w-8 h-8 rounded-lg bg-white/[0.07] hover:bg-purple-600 text-neutral-400 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95"
+              >
+                <ArrowUp className="w-3.5 h-3.5" />
+              </button>
             </div>
-
-            {/* Input Field */}
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search anything or enter URL..."
-              className="flex-1 bg-transparent text-[13.5px] text-neutral-100 placeholder-neutral-500 focus:outline-none border-none p-0 focus:ring-0 font-normal selection:bg-purple-600 selection:text-white"
-              spellCheck={false}
-              autoComplete="off"
-            />
-
-            {/* Suffix: / shortcut keycap */}
-            <kbd className="text-[10px] text-neutral-500 bg-[#20222b] px-1.5 py-0.5 rounded border border-[#2d313d] font-mono shrink-0 select-none">
-              /
-            </kbd>
-
-            {/* Suffix: Submit arrow button */}
-            <button
-              type="submit"
-              title="Submit search (Enter)"
-              className="w-7 h-7 rounded-lg bg-[#20222b] hover:bg-[#8b5cf6] text-neutral-400 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95"
-            >
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
+            <div className="h-[42px] border-t border-white/[0.055] flex items-center justify-between px-5 text-[12px]">
+              <span className="text-neutral-500">Private session · no telemetry</span>
+              <span className="text-neutral-600">Press Enter to search</span>
+            </div>
           </div>
         </form>
-
-        {/* Typography Block: Generous spacing below search bar */}
-        <div className="text-center mt-12 flex flex-col items-center">
-          <h1 className="text-[20px] font-semibold text-white tracking-tight text-center leading-relaxed">
-            Browse privately. No tracking. No telemetry.<br />
-            100% encrypted.
-          </h1>
-
-          <p className="text-[13px] text-neutral-400 mt-3 text-center font-normal leading-normal">
-            Your data stays on your device. Always private by design.
-          </p>
-
-          {/* Privacy Pill with dedicated space */}
-          <button
-            type="button"
-            onClick={() => setSettingsModalOpen(true)}
-            className="mt-7 px-4 py-1.5 bg-[#16171d]/90 border border-[#262833] hover:border-purple-500/40 rounded-full text-[11.5px] text-neutral-400 hover:text-neutral-200 flex items-center gap-2 transition-all cursor-pointer group shadow-sm hover:scale-[1.02] active:scale-95"
-            title="Privacy settings"
-          >
-            <Shield className="w-3.5 h-3.5 text-purple-400 group-hover:scale-110 transition-transform" />
-            <span>Zero telemetry active · AES-256</span>
-          </button>
-        </div>
       </div>
     </div>
   );

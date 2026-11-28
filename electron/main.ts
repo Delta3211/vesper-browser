@@ -133,6 +133,7 @@ function wireSession(ses: Electron.Session) {
 }
 
 function attachWebContents(contents: WebContents) {
+  const isDev = process.env.NODE_ENV === 'development';
   contents.setWindowOpenHandler(({ url }) => {
     if (isNavigableUrl(url)) mainWindow?.webContents.send('browser:new-tab', url);
     return { action: 'deny' };
@@ -205,11 +206,11 @@ function attachWebContents(contents: WebContents) {
       },
       { label: 'Reload', click: () => contents.reload() },
       { type: 'separator' },
-      {
-        label: 'Inspect',
-        click: () => contents.inspectElement(params.x, params.y),
-      },
     );
+
+    if (isDev) {
+      template.push({ label: 'Inspect', click: () => contents.inspectElement(params.x, params.y) });
+    }
 
     Menu.buildFromTemplate(template).popup({ window: mainWindow ?? undefined });
   });
@@ -225,13 +226,15 @@ function createWindow() {
     minHeight: 600,
     frame: false,
     title: 'Vesper',
-    icon: path.join(__dirname, '../dist/vesper-logo.png'),
+    icon: path.join(__dirname, '../dist/vesper-planet-purple.png'),
     backgroundColor: '#0b0c10',
     show: false,
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
+      nodeIntegrationInSubFrames: false,
+      nodeIntegrationInWorker: false,
       webviewTag: true,
       preload: path.join(__dirname, 'preload.js'),
       sandbox: true,
@@ -471,6 +474,16 @@ function registerIpcHandlers() {
     if (item?.canResume()) item.resume();
   });
 
+  ipcMain.handle('privacy:clear-site-data', async () => {
+    const ses = browseSession();
+    await ses.clearStorageData({
+      storages: ['cookies', 'filesystem', 'indexdb', 'localstorage', 'serviceworkers', 'cachestorage', 'websql'],
+    });
+    await ses.clearCache();
+    await ses.clearAuthCache();
+    return true;
+  });
+
   ipcMain.handle('shield:set', (_e, enabled: boolean, level: typeof shieldLevel) => {
     shieldEnabled = enabled;
     if (level) shieldLevel = level;
@@ -496,6 +509,8 @@ app.whenReady().then(() => {
         return;
       }
       webPreferences.nodeIntegration = false;
+      webPreferences.nodeIntegrationInSubFrames = false;
+      webPreferences.nodeIntegrationInWorker = false;
       webPreferences.webSecurity = true;
       webPreferences.allowRunningInsecureContent = false;
       webPreferences.sandbox = true;

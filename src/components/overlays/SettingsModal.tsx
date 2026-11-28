@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Shield, RefreshCw, Zap, Lock, Info, Check } from 'lucide-react';
 import { useBrowserStore } from '../../store/browserStore';
-import { selectDownloadPath } from '../../lib/electronBridge';
+import { clearNativeSiteData, selectDownloadPath } from '../../lib/electronBridge';
 import { SignInModal } from './SignInModal';
 
 type Tab = 'shield' | 'sync' | 'performance' | 'privacy' | 'about';
@@ -25,6 +25,7 @@ export const SettingsModal: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>('shield');
   const [signInOpen, setSignInOpen] = useState(false);
+  const [siteDataStatus, setSiteDataStatus] = useState('');
 
   if (!settingsModalOpen) return null;
 
@@ -103,7 +104,7 @@ export const SettingsModal: React.FC = () => {
             {activeTab === 'shield' && (
               <div className="space-y-5 animate-fade-in">
                 <p className="text-[13px] leading-relaxed" style={{ color: '#9b94ab' }}>
-                  Blocks trackers, fingerprinting, and ad scripts without slowing page load.
+                  Blocks requests to a curated list of common trackers and advertising hosts. Protection levels can affect site features.
                 </p>
 
                 {/* Shield toggle row */}
@@ -123,7 +124,7 @@ export const SettingsModal: React.FC = () => {
                       label={level}
                       tag={level === 'Strict' ? 'Recommended' : undefined}
                       description={
-                        level === 'Strict' ? 'Blocks all third-party trackers and telemetry.' :
+                        level === 'Strict' ? 'Uses the strictest available local tracker rules.' :
                         level === 'Balanced' ? 'Blocks trackers while keeping social widgets.' :
                         'Standard protection only.'
                       }
@@ -250,10 +251,38 @@ export const SettingsModal: React.FC = () => {
                   }
                 />
                 <Row
-                  label="All Local Data"
-                  description="Clears all cached state and history"
+                  label="Site cookies & cache"
+                  description={siteDataStatus || 'Clears website logins, cookies, cache, and offline site data'}
                   right={
-                    <DangerButton label="Reset All" onClick={() => useBrowserStore.setState({ history: [], bookmarks: [], downloads: [] })} danger />
+                    <DangerButton
+                      label="Clear site data"
+                      onClick={async () => {
+                        if (!window.confirm('Clear website cookies, cache, and saved site data? You will be signed out of websites.')) return;
+                        setSiteDataStatus('Clearing site data…');
+                        try {
+                          await clearNativeSiteData();
+                          setSiteDataStatus('Website cookies and cache cleared.');
+                        } catch {
+                          setSiteDataStatus('Could not clear site data. Please try again.');
+                        }
+                      }}
+                      danger
+                    />
+                  }
+                />
+                <Row
+                  label="Vesper library"
+                  description="Removes locally saved bookmarks, history, and download records"
+                  right={
+                    <DangerButton
+                      label="Reset library"
+                      onClick={() => {
+                        if (window.confirm('Reset Vesper bookmarks, history, and download records on this device?')) {
+                          useBrowserStore.setState({ history: [], bookmarks: [], bookmarkFolders: [], downloads: [] });
+                        }
+                      }}
+                      danger
+                    />
                   }
                 />
               </div>
@@ -263,7 +292,7 @@ export const SettingsModal: React.FC = () => {
             {activeTab === 'about' && (
               <div className="space-y-5 animate-fade-in">
                 <div className="flex items-center gap-4">
-                  <img src="./vesper-logo.png" alt="Vesper" className="w-14 h-14 rounded-2xl" style={{ boxShadow: '0 8px 24px rgba(124,58,237,0.4)' }} />
+                  <img src="./vesper-planet-purple.png" alt="Vesper" className="w-20 h-20 object-contain" />
                   <div>
                     <h3 className="text-[18px] font-bold" style={{ color: '#f1eff5' }}>Vesper Browser</h3>
                     <p className="text-[12px] font-mono mt-0.5" style={{ color: '#9b94ab' }}>Version 0.1.0 — Electron + React</p>

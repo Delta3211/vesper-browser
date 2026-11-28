@@ -21,7 +21,7 @@ import { adjustZoom, openDevTools, resetZoom } from './lib/webviewRegistry';
 export const App: React.FC = () => {
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(
-    () => !localStorage.getItem('vesper_setup_v0.2.0_completed')
+    () => !localStorage.getItem('vesper_onboarding_done')
   );
   const {
     tabs, createTab, ensureActiveTab, hydrated,
@@ -200,14 +200,14 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className="w-screen h-screen overflow-hidden flex flex-row bg-[#1c1d22] select-none font-sans text-neutral-200"
+      className="w-screen h-screen overflow-hidden flex flex-row bg-[#1d1e24] select-none font-sans text-neutral-200"
       style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, sans-serif" }}
     >
       {/* 1. Left Rail Sidebar (stays dark aubergine / slate purple) */}
       <Sidebar />
 
       {/* Main Area: Top Bar + Viewport (Gray Background) */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative min-w-0 bg-[#1c1d22]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden relative min-w-0 bg-[#1d1e24]">
         {/* 2. Top Window Chrome / Omnibox */}
         <WindowFrame />
 
@@ -215,7 +215,7 @@ export const App: React.FC = () => {
         <DownloadsDrawer />
 
         {/* 3. Main Central Viewport (Gray Background) */}
-        <main className="flex-1 w-full h-full relative overflow-hidden bg-[#1c1d22]">
+        <main className="flex-1 w-full h-full relative overflow-hidden bg-[#1d1e24]">
           <EngineViewport />
           <FindInPage />
         </main>

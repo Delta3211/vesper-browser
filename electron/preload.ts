@@ -55,6 +55,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('shield:blocked', listener);
   },
   setShield: (enabled: boolean, level: string) => ipcRenderer.invoke('shield:set', enabled, level),
+  clearSiteData: () => ipcRenderer.invoke('privacy:clear-site-data'),
   platform: process.platform,
   isElectron: true,
 });

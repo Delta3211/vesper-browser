@@ -2,13 +2,10 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/vesper-logo.png" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' http://localhost:5173; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:5173 ws://localhost:5173; media-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <link rel="icon" type="image/png" href="/vesper-planet-purple.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Vesper Browser</title>
-    <!-- Design spec fonts: Plus Jakarta Sans (UI) + JetBrains Mono (code/URLs) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body style="background-color: #0b0c10; color: #f1eff5; overflow: hidden;">
     <div id="root"></div>

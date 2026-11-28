@@ -744,9 +744,9 @@ button:active {
 }
 
 .stitch-brand img {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .stitch-sidebar {
@@ -1134,11 +1134,12 @@ button:active {
 }
 
 .stitch-finale main img {
-  width: 7rem;
-  height: 7rem;
-  margin-bottom: 2rem;
-  border-radius: 1.6rem;
-  box-shadow: 0 18px 32px rgba(26, 0, 59, .45);
+  width: 13rem;
+  height: 13rem;
+  margin-bottom: 2.2rem;
+  object-fit: contain;
+  transform: scale(1.17);
+  filter: drop-shadow(0 18px 30px rgba(41, 0, 91, .42));
 }
 
 .stitch-finale h1 {

@@ -1,174 +1,87 @@
 # Vesper Browser
 
-[![Download Windows Installer](https://img.shields.io/badge/Download-Installer%20(.exe)-8b5cf6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Delta3211/vesper-browser/releases/latest/download/Vesper-Setup-0.2.0.exe)
-[![Download Portable EXE](https://img.shields.io/badge/Download-Portable%20(.exe)-3b82f6?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Delta3211/vesper-browser/releases/latest/download/Vesper.exe)
-[![Latest Release](https://img.shields.io/github/v/release/Delta3211/vesper-browser?style=for-the-badge&color=22c55e)](https://github.com/Delta3211/vesper-browser/releases/latest)
+Vesper is a local-first Electron browser for Windows with a graphite-violet interface, persistent tabs, privacy controls, browser-data import, and a focused first-run setup.
 
-> 🚀 **Direct Download (No Terminal Needed!)**:
-> - **[Click here to download Vesper Installer (Setup .exe)](https://github.com/Delta3211/vesper-browser/releases/latest/download/Vesper-Setup-0.2.0.exe)** — standard 1-click Windows installer (creates desktop & start menu shortcuts).
-> - **[Click here to download Vesper Portable (.exe)](https://github.com/Delta3211/vesper-browser/releases/latest/download/Vesper.exe)** — standalone executable (run directly without installing).
+## Install
 
----
+The current Windows artifacts are created locally in `release/`:
 
-A minimalist, privacy-focused browser interface built with React, TypeScript, and Tailwind CSS.
+- `Vesper Setup 0.3.0.exe` — standard one-click Windows installer.
+- `Vesper 0.3.0.exe` — portable build; run it without installing.
 
-## 📸 Sneak Peek & Screenshots
+The installer is currently unsigned. Windows may show a reputation warning until the project has a code-signing certificate.
 
-Take a visual tour of Vesper before downloading:
+## What works today
 
-### 1. Cinematic Onboarding & Interactive First-Run Setup
-> The moment you launch Vesper, a 60fps Three.js cinematic setup guides you through configuring your search engine, theme preferences, and privacy shields.
+- Browse ordinary HTTP(S) websites in isolated Electron webviews.
+- Website sign-in and persistent cookies in Vesper's local browser session.
+- Tabs, tab restore, split view, workspaces, tab reopen, tab mute, and keyboard shortcuts.
+- Search with Google, DuckDuckGo, or Brave.
+- Bookmarks, bookmark folders, searchable history, and downloads.
+- Import bookmarks and recent history from Chrome, Arc, Brave, Edge, or exported bookmarks HTML.
+- Local tracker-host blocking, configurable protection levels, and a site-data wipe control.
+- Local-only browser state; Vesper's own UI does not load remote fonts, analytics, or telemetry.
 
-<p align="center">
-  <img src="docs/screenshots/01_welcome_setup.png" width="100%" alt="Vesper Welcome Screen" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);" />
-</p>
+## Important privacy scope
 
-<p align="center">
-  <img src="docs/screenshots/02_search_engine_setup.png" width="49%" alt="Search Engine Setup" style="border-radius: 8px;" />
-  <img src="docs/screenshots/03_theme_customization.png" width="49%" alt="Theme Customization" style="border-radius: 8px;" />
-</p>
+Vesper blocks requests to a curated local list of common tracker and advertising hosts. It is not yet a replacement for a large browser's full filter-list engine, extension ecosystem, or anti-fingerprinting system. Website logins stay in Vesper's local browser session; passwords from other browsers are deliberately not imported.
 
-### 2. Built-in Privacy Shield & Advanced Preferences
-> Built with zero telemetry, local-first data storage, ad & tracker blocking, and a graphite settings console.
+## Development
 
-<p align="center">
-  <img src="docs/screenshots/04_privacy_shield_setup.png" width="49%" alt="Privacy Shield Setup" style="border-radius: 8px;" />
-  <img src="docs/screenshots/05_browser_settings.png" width="49%" alt="Settings & Preferences" style="border-radius: 8px;" />
-</p>
-
-### 3. Desktop Viewport & Workspaces
-> Vertical tab workspaces, split-screen multi-tasking, and ambient obsidian purple accents.
-
-<p align="center">
-  <img src="docs/screenshots/06_browser_viewport.png" width="100%" alt="Browser Viewport" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);" />
-</p>
-
----
-
-## Features
-
-- **Modern UI**: Clean, dark graphite interface with purple accents
-- **Keyboard-First**: Full keyboard navigation support
-- **Privacy-Focused**: Zero telemetry, local-first architecture
-- **Onboarding Flow**: Beautiful cinematic onboarding with Three.js backgrounds
-- **Workspaces**: Organize tabs into separate workspaces
-- **Split View**: Side-by-side tab viewing
-- **Downloads Manager**: Track and manage downloads
-- **Settings Modal**: Customizable browser settings
-
-## Tech Stack
-
-- **React 19** - UI framework
-- **TypeScript** - Type safety
-- **Vite 8** - Build tool
-- **Tailwind CSS 4** - Styling
-- **Zustand 5** - State management
-- **Lucide React** - Icons
-- **Three.js** - Cinematic onboarding backgrounds
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ 
-- npm or yarn
-
-### Installation
+Prerequisite: Node.js 18 or newer.
 
 ```bash
-# Clone the repository
-git clone https://github.com/Delta3211/vesper-browser.git
-cd vesper-browser
-
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
+npm run electron:dev
 ```
 
-The app will be available at `http://localhost:5173`
-
-### Building for Production
+For a production-mode local run:
 
 ```bash
-npm run build
+npm run electron:start
 ```
 
-The built files will be in the `dist/` directory.
-
-### Preview Production Build
+## Verification and releases
 
 ```bash
-npm run preview
+# Type-check, build renderer/main process, and confirm release assets exist
+npm run verify
+
+# Build NSIS installer and portable Windows executable
+npm run dist:win
 ```
 
-## Project Structure
+`dist:win` regenerates the Windows `.ico` file from the versioned Vesper planet asset before packaging, so the installer and executable use Vesper branding.
 
+## Keyboard shortcuts
+
+- `Ctrl+L` — focus the address bar
+- `Ctrl+T` — new tab
+- `Ctrl+W` — close tab
+- `Ctrl+Tab` / `Ctrl+Shift+Tab` — move between tabs
+- `Ctrl+\` — toggle split view
+- `Ctrl+,` — settings
+- `Ctrl+J` — downloads
+- `Ctrl+F` — find in page
+- `Escape` — close overlays
+
+## Project structure
+
+```text
+electron/       Electron main process and safe preload bridge
+public/         Static branding assets
+scripts/        Release-asset checks and icon generation
+src/            React browser UI, state, and internal pages
+release/        Generated installer and portable builds (not source controlled)
 ```
-vesper-browser/
-├── src/
-│   ├── components/
-│   │   ├── chrome/          # Browser chrome (omnibar, tabs, window frame)
-│   │   ├── onboarding/      # Onboarding flow
-│   │   ├── overlays/        # Modals (settings, downloads, etc.)
-│   │   └── viewport/        # Tab content area
-│   ├── lib/                 # Utilities and bridges
-│   ├── store/               # Zustand state management
-│   └── types/               # TypeScript type definitions
-├── public/                  # Static assets
-└── electron/               # Electron main process (desktop app)
-```
 
-## Usage
+## Remaining release work
 
-### Onboarding
-
-On first launch, you'll be guided through:
-1. Cinematic introduction
-2. Search engine selection (DuckDuckGo, Google, Brave)
-3. Data import from other browsers
-4. Cloud sync setup (optional)
-5. Ready to launch
-
-### Keyboard Shortcuts
-
-- `Ctrl+L` - Focus omnibar
-- `Ctrl+T` - New tab
-- `Ctrl+W` - Close tab
-- `Ctrl+Tab` - Next tab
-- `Ctrl+Shift+Tab` - Previous tab
-- `Ctrl+\` - Toggle split view
-- `Ctrl+,` - Open settings
-- `Ctrl+J` - Open downloads
-- `Ctrl+F` - Find in page
-- `Escape` - Close modals/palettes
-
-## Privacy
-
-Vesper Browser is designed with privacy in mind:
-- No telemetry or analytics
-- Local-first data storage
-- No external tracking
-- Zero data sent to third parties
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+- Obtain a Windows code-signing certificate.
+- Choose and configure an update server before enabling automatic updates.
+- Add a maintained blocker-list source and a test suite covering live-site behavior.
+- Consider optional cloud sync and extension support only after their privacy/security design is complete.
 
 ## License
 
-MIT License - see LICENSE file for details
-
-## Roadmap
-
-- [ ] Desktop app packaging (Electron)
-- [ ] Auto-update mechanism
-- [ ] Extension support
-- [ ] More onboarding customization options
-- [ ] Additional themes
-- [ ] Performance optimizations
-
-## Acknowledgments
-
-Built with modern web technologies. Inspired by Arc, Brave, and other privacy-focused browsers.
+MIT. See [LICENSE](LICENSE).

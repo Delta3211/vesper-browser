@@ -41,6 +41,7 @@ export interface ElectronAPI {
   onNewTab: (cb: (url: string) => void) => () => void;
   onShieldBlocked: (cb: () => void) => () => void;
   setShield: (enabled: boolean, level: string) => Promise<void>;
+  clearSiteData: () => Promise<boolean>;
   platform: string;
   isElectron: true;
 }
@@ -56,6 +57,10 @@ export async function scanImportBrowser(browserId: string): Promise<ImportedBrow
 export async function importBrowserBookmarks(browserId: string, profileName: string): Promise<ImportedBookmark[]> { return isElectron() ? window.electronAPI!.importer.importBookmarks(browserId, profileName) : []; }
 export async function importBrowserHistory(browserId: string, profileName: string): Promise<{ url: string; title: string; visitedAt: number }[]> { return isElectron() ? window.electronAPI!.importer.importHistory(browserId, profileName) : []; }
 export async function importBookmarksHtml(): Promise<ImportedBookmark[]> { return isElectron() ? window.electronAPI!.importer.importBookmarksHtml() : []; }
+
+export async function clearNativeSiteData(): Promise<boolean> {
+  return isElectron() ? window.electronAPI!.clearSiteData() : false;
+}
 
 export function isElectron(): boolean {
   return typeof window !== 'undefined' && !!window.electronAPI?.isElectron;
