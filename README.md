@@ -19,12 +19,14 @@ The installer is currently unsigned. Windows may show a reputation warning until
 - Search with Google, DuckDuckGo, or Brave.
 - Bookmarks, bookmark folders, searchable history, and downloads.
 - Import bookmarks and recent history from Chrome, Arc, Brave, Edge, or exported bookmarks HTML.
-- Local tracker-host blocking, configurable protection levels, and a site-data wipe control.
+- EasyList/uBlock-compatible ad and tracker filtering through Ghostery's maintained Electron blocker, with a local filter-engine cache.
+- Per-site notification, location, camera/microphone, and clipboard permissions. Everything starts blocked.
+- GitHub Releases update channel for installed Windows builds, plus a manual update check in Settings.
 - Local-only browser state; Vesper's own UI does not load remote fonts, analytics, or telemetry.
 
 ## Important privacy scope
 
-Vesper blocks requests to a curated local list of common tracker and advertising hosts. It is not yet a replacement for a large browser's full filter-list engine, extension ecosystem, or anti-fingerprinting system. Website logins stay in Vesper's local browser session; passwords from other browsers are deliberately not imported.
+Vesper uses a maintained EasyList/uBlock-compatible blocker for ads and trackers, cached locally after its first successful update. It is not yet a replacement for a full extension ecosystem or a dedicated anti-fingerprinting browser. Website logins stay in Vesper's local browser session; passwords from other browsers are deliberately not imported.
 
 ## Development
 
@@ -52,6 +54,8 @@ npm run dist:win
 ```
 
 `dist:win` regenerates the Windows `.ico` file from the versioned Vesper planet asset before packaging, so the installer and executable use Vesper branding.
+
+To publish an update, create a non-draft GitHub Release in `Delta3211/vesper-browser` and upload the generated `Vesper-Setup-<version>.exe`, its `.blockmap`, and `latest.yml`. Installed builds check that stable GitHub Releases channel after launch.
 
 ## Keyboard shortcuts
 

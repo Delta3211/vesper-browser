@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Shield, RefreshCw, Zap, Lock, Info, Check } from 'lucide-react';
 import { useBrowserStore } from '../../store/browserStore';
-import { clearNativeSiteData, selectDownloadPath } from '../../lib/electronBridge';
+import { checkForUpdates, clearNativeSiteData, installDownloadedUpdate, listSitePermissions, selectDownloadPath, setSitePermission, subscribeUpdates, type SitePermission, type SitePermissionRules, type UpdateStatus } from '../../lib/electronBridge';
 import { SignInModal } from './SignInModal';
 
 type Tab = 'shield' | 'sync' | 'performance' | 'privacy' | 'about';
@@ -26,6 +26,12 @@ export const SettingsModal: React.FC = () => {
   const [activeTab, setActiveTab] = useState<Tab>('shield');
   const [signInOpen, setSignInOpen] = useState(false);
   const [siteDataStatus, setSiteDataStatus] = useState('');
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus | { state: 'idle' | 'development' }>({ state: 'idle' });
+  const [sitePermissions, setSitePermissions] = useState<SitePermissionRules>({});
+  const [permissionOrigin, setPermissionOrigin] = useState('');
+
+  useEffect(() => subscribeUpdates(setUpdateStatus), []);
+  useEffect(() => { void listSitePermissions().then(setSitePermissions); }, [settingsModalOpen]);
 
   if (!settingsModalOpen) return null;
 
@@ -285,6 +291,52 @@ export const SettingsModal: React.FC = () => {
                     />
                   }
                 />
+                <div className="pt-4 mt-2 space-y-3" style={{ borderTop: '1px solid #1e1a2b' }}>
+                  <div>
+                    <p className="text-[13px] font-medium" style={{ color: '#f1eff5' }}>Site permissions</p>
+                    <p className="text-[12px] mt-1 leading-relaxed" style={{ color: '#9b94ab' }}>Notifications, location, camera/microphone, and clipboard access are blocked unless you allow a specific site.</p>
+                  </div>
+                  <form
+                    className="flex gap-2"
+                    onSubmit={event => {
+                      event.preventDefault();
+                      try {
+                        setPermissionOrigin(new URL(permissionOrigin).origin);
+                      } catch {
+                        setPermissionOrigin('');
+                      }
+                    }}
+                  >
+                    <input
+                      value={permissionOrigin}
+                      onChange={event => setPermissionOrigin(event.target.value)}
+                      placeholder="https://example.com"
+                      className="flex-1 h-9 px-3 rounded-lg text-xs outline-none"
+                      style={{ backgroundColor: '#13151a', color: '#f1eff5', border: '1px solid #2b2738' }}
+                    />
+                    <button type="submit" className="px-3 rounded-lg text-xs" style={{ backgroundColor: '#1e1a2e', color: '#a78bfa', border: '1px solid #3b3252' }}>Manage</button>
+                  </form>
+                  {permissionOrigin && /^https?:\/\//.test(permissionOrigin) && (
+                    <PermissionControls
+                      origin={permissionOrigin}
+                      allowed={sitePermissions[permissionOrigin] ?? []}
+                      onChange={async (permission, allowed) => setSitePermissions(await setSitePermission(permissionOrigin, permission, allowed))}
+                    />
+                  )}
+                  {Object.keys(sitePermissions).length > 0 && (
+                    <div className="space-y-2">
+                      {Object.entries(sitePermissions).map(([origin, permissions]) => (
+                        <PermissionControls
+                          key={origin}
+                          origin={origin}
+                          allowed={permissions}
+                          compact
+                          onChange={async (permission, allowed) => setSitePermissions(await setSitePermission(origin, permission, allowed))}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -309,6 +361,37 @@ export const SettingsModal: React.FC = () => {
                     <StatRow key={k} label={k} value={v} color="#e5e1e4" />
                   ))}
                 </div>
+                <Row
+                  label="App updates"
+                  description={
+                    updateStatus.state === 'ready' ? `Vesper ${updateStatus.version ?? ''} is ready to install.` :
+                    updateStatus.state === 'downloading' ? `Downloading update${updateStatus.percent !== undefined ? ` · ${updateStatus.percent}%` : '…'}` :
+                    updateStatus.state === 'available' ? `Vesper ${updateStatus.version ?? ''} is downloading.` :
+                    updateStatus.state === 'up-to-date' ? 'You are using the latest stable release.' :
+                    updateStatus.state === 'development' ? 'Updates are available in installed release builds.' :
+                    updateStatus.state === 'error' ? 'Update check failed. Check your connection and try again.' :
+                    'Checks GitHub Releases after launch.'
+                  }
+                  right={
+                    updateStatus.state === 'ready' ? (
+                      <button
+                        onClick={() => void installDownloadedUpdate()}
+                        className="px-3 py-1.5 rounded-md text-[12px]"
+                        style={{ backgroundColor: '#6d3bd7', color: '#fff' }}
+                      >
+                        Restart & install
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => void checkForUpdates().then(status => setUpdateStatus(status))}
+                        className="px-3 py-1.5 rounded-md text-[12px]"
+                        style={{ backgroundColor: '#1e1a2e', color: '#a78bfa', border: '1px solid #3b3252' }}
+                      >
+                        Check now
+                      </button>
+                    )
+                  }
+                />
               </div>
             )}
 
@@ -326,6 +409,47 @@ function Settings20() {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>
+  );
+}
+
+function PermissionControls({
+  origin, allowed, onChange, compact = false,
+}: {
+  origin: string;
+  allowed: SitePermission[];
+  onChange: (permission: SitePermission, allowed: boolean) => Promise<void>;
+  compact?: boolean;
+}) {
+  const permissions: { id: SitePermission; label: string }[] = [
+    { id: 'notifications', label: 'Notifications' },
+    { id: 'geolocation', label: 'Location' },
+    { id: 'media', label: 'Camera & mic' },
+    { id: 'clipboard-sanitized-write', label: 'Clipboard' },
+  ];
+
+  return (
+    <div className="rounded-lg p-3" style={{ backgroundColor: '#13151a', border: '1px solid #252132' }}>
+      <p className="text-[11px] font-mono truncate mb-2" style={{ color: '#c5c0d4' }}>{origin}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {permissions.map(permission => {
+          const enabled = allowed.includes(permission.id);
+          return (
+            <button
+              key={permission.id}
+              onClick={() => void onChange(permission.id, !enabled)}
+              className="px-2 py-1 rounded-md text-[10px] transition-colors"
+              style={enabled
+                ? { backgroundColor: 'rgba(52,211,153,0.12)', color: '#6ee7b7', border: '1px solid rgba(52,211,153,0.35)' }
+                : { backgroundColor: '#1b1925', color: '#9b94ab', border: '1px solid #312944' }
+              }
+              title={`${enabled ? 'Block' : 'Allow'} ${permission.label}${compact ? ` for ${origin}` : ''}`}
+            >
+              {enabled ? 'Allowed · ' : 'Blocked · '}{permission.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

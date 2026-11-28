@@ -8,6 +8,9 @@ import {
   Menu,
   clipboard,
 } from 'electron';
+import { autoUpdater } from 'electron-updater';
+import { ElectronBlocker } from '@ghostery/adblocker-electron';
+import fetch from 'cross-fetch';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
@@ -18,26 +21,12 @@ const downloadItems = new Map<string, DownloadItem>();
 let downloadPath = '';
 let shieldEnabled = true;
 let shieldLevel: 'Strict' | 'Balanced' | 'Permissive' = 'Balanced';
-
-const TRACKER_HOSTS = [
-  'google-analytics.com',
-  'googletagmanager.com',
-  'doubleclick.net',
-  'googlesyndication.com',
-  'googleadservices.com',
-  'adservice.google.com',
-  'facebook.net',
-  'connect.facebook.net',
-  'ads-twitter.com',
-  'ads.twitter.com',
-  'scorecardresearch.com',
-  'hotjar.com',
-  'clarity.ms',
-  'taboola.com',
-  'outbrain.com',
-  'criteo.com',
-  'adnxs.com',
-];
+let updatesInitialized = false;
+let blocker: ElectronBlocker | null = null;
+type PermissionName = 'notifications' | 'geolocation' | 'media' | 'clipboard-sanitized-write';
+type PermissionRules = Record<string, PermissionName[]>;
+let permissionRules: PermissionRules = {};
+const CONTROLLED_PERMISSIONS = new Set<PermissionName>(['notifications', 'geolocation', 'media', 'clipboard-sanitized-write']);
 
 function chromeUserAgent(): string {
   const chrome = process.versions.chrome || '131.0.0.0';
@@ -48,15 +37,6 @@ function chromeUserAgent(): string {
         ? 'X11; Linux x86_64'
         : 'Windows NT 10.0; Win64; x64';
   return `Mozilla/5.0 (${platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chrome} Safari/537.36`;
-}
-
-function isTrackerUrl(url: string): boolean {
-  try {
-    const host = new URL(url).hostname.replace(/^www\./, '');
-    return TRACKER_HOSTS.some((t) => host === t || host.endsWith(`.${t}`));
-  } catch {
-    return false;
-  }
 }
 
 function isNavigableUrl(value: string): boolean {
@@ -70,25 +50,66 @@ function browseSession() {
   return session.fromPartition('persist:vesper');
 }
 
+function originFor(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.origin : null;
+  } catch { return null; }
+}
+
+function permissionsFilePath() {
+  return path.join(app.getPath('userData'), 'site-permissions.json');
+}
+
+function loadPermissionRules() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(permissionsFilePath(), 'utf8')) as PermissionRules;
+    permissionRules = Object.fromEntries(Object.entries(parsed).filter(([origin, permissions]) =>
+      Boolean(originFor(origin)) && Array.isArray(permissions),
+    ).map(([origin, permissions]) => [origin, permissions.filter(permission => CONTROLLED_PERMISSIONS.has(permission as PermissionName))]));
+  } catch { permissionRules = {}; }
+}
+
+function savePermissionRules() {
+  fs.writeFileSync(permissionsFilePath(), JSON.stringify(permissionRules, null, 2), 'utf8');
+}
+
+function applyBlockerState(ses: Electron.Session) {
+  if (!blocker) return;
+  const shouldBlock = shieldEnabled && shieldLevel !== 'Permissive';
+  if (shouldBlock && !blocker.isBlockingEnabled(ses)) blocker.enableBlockingInSession(ses);
+  if (!shouldBlock && blocker.isBlockingEnabled(ses)) blocker.disableBlockingInSession(ses);
+}
+
+async function setupBlocker(ses: Electron.Session) {
+  try {
+    const cacheDirectory = path.join(app.getPath('userData'), 'filter-cache');
+    fs.mkdirSync(cacheDirectory, { recursive: true });
+    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, {
+      path: path.join(cacheDirectory, 'ads-and-tracking.bin'),
+      read: fs.promises.readFile,
+      write: fs.promises.writeFile,
+    });
+    applyBlockerState(ses);
+  } catch (error) {
+    // Browsing still works if first-run filter retrieval is unavailable.
+    console.warn('Vesper blocker failed to initialize:', error);
+  }
+}
+
 function wireSession(ses: Electron.Session) {
   ses.setUserAgent(chromeUserAgent());
 
-  // Sites must never gain access to sensitive device or user data silently.
-  // A site permission prompt can be added when per-origin choices are persisted.
-  ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
-  ses.setPermissionCheckHandler(() => false);
-
-  ses.webRequest.onBeforeRequest({ urls: ['*://*/*'] }, (details, callback) => {
-    if (!shieldEnabled || shieldLevel === 'Permissive') {
-      callback({});
-      return;
-    }
-    if (isTrackerUrl(details.url)) {
-      mainWindow?.webContents.send('shield:blocked', { url: details.url });
-      callback({ cancel: true });
-      return;
-    }
-    callback({});
+  // Site capabilities are denied unless the user has granted that exact
+  // capability to that exact origin from Settings.
+  const decidePermission = (webContents: WebContents | null, permission: string, callback: (allowed: boolean) => void) => {
+    const origin = webContents ? originFor(webContents.getURL()) : null;
+    callback(Boolean(origin && CONTROLLED_PERMISSIONS.has(permission as PermissionName) && permissionRules[origin]?.includes(permission as PermissionName)));
+  };
+  ses.setPermissionRequestHandler((webContents, permission, callback) => decidePermission(webContents, permission, callback));
+  ses.setPermissionCheckHandler((webContents, permission) => {
+    const origin = webContents ? originFor(webContents.getURL()) : null;
+    return Boolean(origin && CONTROLLED_PERMISSIONS.has(permission as PermissionName) && permissionRules[origin]?.includes(permission as PermissionName));
   });
 
   ses.on('will-download', (_event, item) => {
@@ -260,6 +281,25 @@ function createWindow() {
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+}
+
+function setupAutoUpdates() {
+  if (!app.isPackaged || updatesInitialized) return;
+  updatesInitialized = true;
+
+  // Never forward app-specific headers to a redirected asset host.
+  (autoUpdater as typeof autoUpdater & { crossOriginHeaders: () => string[] }).crossOriginHeaders = () => [];
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('checking-for-update', () => mainWindow?.webContents.send('update:status', { state: 'checking' }));
+  autoUpdater.on('update-available', (info) => mainWindow?.webContents.send('update:status', { state: 'available', version: info.version }));
+  autoUpdater.on('update-not-available', () => mainWindow?.webContents.send('update:status', { state: 'up-to-date' }));
+  autoUpdater.on('download-progress', (progress) => mainWindow?.webContents.send('update:status', { state: 'downloading', percent: Math.round(progress.percent) }));
+  autoUpdater.on('update-downloaded', (info) => mainWindow?.webContents.send('update:status', { state: 'ready', version: info.version }));
+  autoUpdater.on('error', (error) => mainWindow?.webContents.send('update:status', { state: 'error', message: error.message }));
+
+  setTimeout(() => { void autoUpdater.checkForUpdates(); }, 12_000);
 }
 
 
@@ -484,9 +524,31 @@ function registerIpcHandlers() {
     return true;
   });
 
+  ipcMain.handle('permissions:list', () => permissionRules);
+  ipcMain.handle('permissions:set', (_event, origin: string, permission: PermissionName, allowed: boolean) => {
+    const normalizedOrigin = originFor(origin);
+    if (!normalizedOrigin || !CONTROLLED_PERMISSIONS.has(permission)) throw new Error('Invalid permission rule.');
+    const rules = new Set(permissionRules[normalizedOrigin] ?? []);
+    if (allowed) rules.add(permission); else rules.delete(permission);
+    if (rules.size === 0) delete permissionRules[normalizedOrigin];
+    else permissionRules[normalizedOrigin] = [...rules];
+    savePermissionRules();
+    return permissionRules;
+  });
+
+  ipcMain.handle('updates:check', async () => {
+    if (!app.isPackaged) return { state: 'development' };
+    await autoUpdater.checkForUpdates();
+    return { state: 'checking' };
+  });
+  ipcMain.handle('updates:install', () => {
+    if (app.isPackaged) autoUpdater.quitAndInstall();
+  });
+
   ipcMain.handle('shield:set', (_e, enabled: boolean, level: typeof shieldLevel) => {
     shieldEnabled = enabled;
     if (level) shieldLevel = level;
+    applyBlockerState(browseSession());
   });
 }
 
@@ -499,7 +561,9 @@ app.commandLine.appendSwitch('enable-features', 'OverlayScrollbar,FluentOverlayS
 
 app.whenReady().then(() => {
   downloadPath = app.getPath('downloads');
+  loadPermissionRules();
   wireSession(browseSession());
+  void setupBlocker(browseSession());
   registerIpcHandlers();
 
   app.on('web-contents-created', (_event, contents) => {
@@ -523,6 +587,7 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+  setupAutoUpdates();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -28,6 +28,27 @@ export interface ElectronDownloadsAPI {
   onDone: (cb: (data: Partial<DownloadItem> & { id: string }) => void) => () => void;
 }
 
+export interface ElectronUpdatesAPI {
+  check: () => Promise<{ state: UpdateStatus['state'] | 'development' }>;
+  install: () => Promise<void>;
+  onStatus: (cb: (data: UpdateStatus) => void) => () => void;
+}
+
+export type SitePermission = 'notifications' | 'geolocation' | 'media' | 'clipboard-sanitized-write';
+export type SitePermissionRules = Record<string, SitePermission[]>;
+
+export interface ElectronPermissionsAPI {
+  list: () => Promise<SitePermissionRules>;
+  set: (origin: string, permission: SitePermission, allowed: boolean) => Promise<SitePermissionRules>;
+}
+
+export interface UpdateStatus {
+  state: 'checking' | 'available' | 'up-to-date' | 'downloading' | 'ready' | 'error';
+  version?: string;
+  percent?: number;
+  message?: string;
+}
+
 export interface ImportedBrowserProfile { name: string; bookmarkCount: number; historyCount: number }
 export interface ImportedBrowser { id: string; name: string; available: boolean; profiles: ImportedBrowserProfile[] }
 export interface ImportedBookmark { title: string; url: string; folder: string }
@@ -38,6 +59,8 @@ export interface ElectronAPI {
   shell: ElectronShellAPI;
   dialog: ElectronDialogAPI;
   downloads: ElectronDownloadsAPI;
+  updates: ElectronUpdatesAPI;
+  permissions: ElectronPermissionsAPI;
   onNewTab: (cb: (url: string) => void) => () => void;
   onShieldBlocked: (cb: () => void) => () => void;
   setShield: (enabled: boolean, level: string) => Promise<void>;
@@ -60,6 +83,26 @@ export async function importBookmarksHtml(): Promise<ImportedBookmark[]> { retur
 
 export async function clearNativeSiteData(): Promise<boolean> {
   return isElectron() ? window.electronAPI!.clearSiteData() : false;
+}
+
+export async function checkForUpdates(): Promise<{ state: UpdateStatus['state'] | 'development' }> {
+  return isElectron() ? window.electronAPI!.updates.check() : { state: 'development' };
+}
+
+export async function installDownloadedUpdate(): Promise<void> {
+  if (isElectron()) await window.electronAPI!.updates.install();
+}
+
+export function subscribeUpdates(cb: (status: UpdateStatus) => void): () => void {
+  return isElectron() ? window.electronAPI!.updates.onStatus(cb) : () => {};
+}
+
+export async function listSitePermissions(): Promise<SitePermissionRules> {
+  return isElectron() ? window.electronAPI!.permissions.list() : {};
+}
+
+export async function setSitePermission(origin: string, permission: SitePermission, allowed: boolean): Promise<SitePermissionRules> {
+  return isElectron() ? window.electronAPI!.permissions.set(origin, permission, allowed) : {};
 }
 
 export function isElectron(): boolean {

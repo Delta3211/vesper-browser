@@ -15,7 +15,8 @@
     "desktop": "npm run electron:compile && cross-env NODE_ENV=development electron .",
     "prepare:icon": "node scripts/create-icon.mjs",
     "dist:win": "npm run prepare:icon && npm run build && npm run electron:compile && electron-builder --win --publish never",
-    "verify": "npm run build && npm run electron:compile && node scripts/release-check.mjs"
+    "test": "tsx --test tests/**/*.test.ts",
+    "verify": "npm run test && npm run build && npm run electron:compile && node scripts/release-check.mjs"
   },
   "build": {
     "appId": "com.vesper.browser",
@@ -29,6 +30,14 @@
       "output": "release"
     },
     "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Delta3211",
+        "repo": "vesper-browser",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "icon": "build/icon.ico",
       "signAndEditExecutable": false,
@@ -48,6 +57,7 @@
       ]
     },
     "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
       "oneClick": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
@@ -55,8 +65,11 @@
     }
   },
   "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
     "@types/sql.js": "^1.4.11",
     "@types/three": "^0.187.0",
+    "cross-fetch": "^4.1.0",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.70.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -76,6 +89,7 @@
     "electron-builder": "^25.0.0",
     "oxlint": "^1.90.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "wait-on": "^8.0.0"

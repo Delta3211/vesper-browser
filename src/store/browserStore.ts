@@ -13,6 +13,7 @@ import {
   stopWebview,
 } from '../lib/webviewRegistry';
 import { cancelDownload, pauseNativeDownload, resumeNativeDownload } from '../lib/electronBridge';
+import { canSaveBookmark, resolveNavigation } from '../lib/browserRules';
 
 function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -28,19 +29,7 @@ function getFaviconUrl(url: string): string {
   }
 }
 
-export function smartNavigate(input: string, engine: BrowserSettings['defaultSearchEngine']): string {
-  const trimmed = input.trim();
-  if (!trimmed) return 'vesper://newtab';
-  if (trimmed.startsWith('vesper://')) return trimmed;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.includes('.') && !trimmed.includes(' ') && !trimmed.startsWith('//')) {
-    return `https://${trimmed}`;
-  }
-  const q = encodeURIComponent(trimmed);
-  if (engine === 'google') return `https://www.google.com/search?q=${q}`;
-  if (engine === 'brave') return `https://search.brave.com/search?q=${q}`;
-  return `https://duckduckgo.com/?q=${q}`;
-}
+export { resolveNavigation as smartNavigate } from '../lib/browserRules';
 
 const DEFAULT_WORKSPACES: Workspace[] = [
   { id: 'ws-personal', name: 'Personal', icon: 'User', color: '#8b5cf6' },
@@ -281,7 +270,7 @@ export const useBrowserStore = create<BrowserStore>()(
 
       navigateTab: (tabId, input) => {
         const { settings } = get();
-        const url = smartNavigate(input, settings.defaultSearchEngine);
+        const url = resolveNavigation(input, settings.defaultSearchEngine);
         set(s => ({
           tabs: s.tabs.map(t => t.id !== tabId ? t : {
             ...t,
@@ -402,8 +391,7 @@ export const useBrowserStore = create<BrowserStore>()(
       },
 
       addBookmark: (url, title, folderId) => {
-        if (!url || url.startsWith('vesper://')) return;
-        if (get().bookmarks.some(b => b.url === url)) return;
+        if (!canSaveBookmark(get().bookmarks, url)) return;
         const item: Bookmark = { id: generateId(), url, title, folderId, createdAt: Date.now(), favicon: getFaviconUrl(url) };
         set(s => ({ bookmarks: [...s.bookmarks, item] }));
       },

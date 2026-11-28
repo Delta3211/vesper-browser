@@ -56,6 +56,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   setShield: (enabled: boolean, level: string) => ipcRenderer.invoke('shield:set', enabled, level),
   clearSiteData: () => ipcRenderer.invoke('privacy:clear-site-data'),
+  updates: {
+    check: () => ipcRenderer.invoke('updates:check'),
+    install: () => ipcRenderer.invoke('updates:install'),
+    onStatus: (cb: (data: unknown) => void) => {
+      const listener = (_e: Electron.IpcRendererEvent, data: unknown) => cb(data);
+      ipcRenderer.on('update:status', listener);
+      return () => ipcRenderer.removeListener('update:status', listener);
+    },
+  },
+  permissions: {
+    list: () => ipcRenderer.invoke('permissions:list'),
+    set: (origin: string, permission: string, allowed: boolean) => ipcRenderer.invoke('permissions:set', origin, permission, allowed),
+  },
   platform: process.platform,
   isElectron: true,
 });
